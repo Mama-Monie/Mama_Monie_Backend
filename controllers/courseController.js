@@ -1,6 +1,6 @@
 const Course = require('../model/course');
 const { sendCourseAdminEmail } = require('../utils/emailTemplate');
-const sendEmail = require('../utils/sendEmail');
+const sendEmail = require('../utils/emails');
 
 exports.courseApplication = async (req, res) => {
     try {
