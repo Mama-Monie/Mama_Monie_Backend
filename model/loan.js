@@ -1,5 +1,5 @@
-const mongoose = require('mongoose')
-
+const mongoose = require('mongoose');
+const { fieldEncryption } = require('mongoose-field-encryption');
 
 const loanSchema = new mongoose.Schema({
 
@@ -61,10 +61,24 @@ const loanSchema = new mongoose.Schema({
         default: false,
         required: true
     },
+    verification_consent: {
+        type: Boolean,
+        required: true
+    },
+    status: { 
+        type: String, 
+        enum: ['pending', 'approved', 'disbursed', 'repaid', 'rejected'], 
+        default: 'pending' 
+    }
 
 }, {
     timestamps: true
 })
+
+loanSchema.plugin(fieldEncryption, {
+  fields: ['bvn', 'nin'],
+  secret: process.env.ENCRYPTION_KEY,
+});
 
 const Loans = mongoose.model('Loans', loanSchema);
 
