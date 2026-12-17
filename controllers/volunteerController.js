@@ -4,14 +4,14 @@ const sendEmail = require('../utils/emails.js');
 
 exports.volunteerApplication = async (req, res) => {
     try {
-        const {fullName, email, phoneNumber, program, experienceOrSkills, interest, volunteerEexperience, available} = req.body
+        const {fullName, email, phoneNumber, program, experienceOrSkills, interest, volunteerExperience, available} = req.body
         const data = {
             fullName,
             email,
             phoneNumber,
             program,
             experienceOrSkills,
-            volunteerEexperience, 
+            volunteerExperience, 
             interest,
             available
         }

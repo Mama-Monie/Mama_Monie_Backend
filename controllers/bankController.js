@@ -1,7 +1,9 @@
+const Loan = require('../model/loan')
 const axios = require('axios');
 
 exports.getNigerianBanks = async (req, res) => {
   try {
+
     const response = await axios.get(
       'https://korapay.com/merchant/api/v1/misc/banks?countryCode=NG',
       {
@@ -10,6 +12,7 @@ exports.getNigerianBanks = async (req, res) => {
         },
       }
     );
+
 
     return res.status(200).json({
       message: 'Banks fetched successfully',

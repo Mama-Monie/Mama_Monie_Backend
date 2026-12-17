@@ -4,9 +4,9 @@ const sendEmail = require('../utils/emails.js');
 
 exports.partnerApplication = async (req, res) => {
     try {
-        const {companyName, email, phoneNumber, contactEmail, partnerType, partnershipProposal} = req.body
+        const {companyName, email, phoneNumber, contactEmail, partnerType, partnershipProposal, confirmIformation} = req.body
         const data = {
-            companyName, 
+            companyName,
             email,
             phoneNumber, 
             contactEmail, 
@@ -21,7 +21,7 @@ exports.partnerApplication = async (req, res) => {
             name: 'MamaMoni Admin',
             email: process.env.ADMIN_EMAIL,
             subject: `New Partner Application`,
-            htmlContent: sendCourseAdminEmail(data)
+            htmlContent: sendPartnerAdminEmail(data)
         };
         await sendEmail(emailContent);
 

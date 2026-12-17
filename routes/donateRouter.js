@@ -1,8 +1,12 @@
 const router = require('express').Router();
-const {initializeDonation,donationWebhook,verifyDonation} = require('../controllers/donateController');
+const { 
+  initializeDonation, 
+  donationWebhook, 
+  verifyDonation 
+} = require('../controllers/donateController');
 
-router.post('/initialize', initializeDonation);
-router.post('/webhook', donationWebhook);
-router.get('/verify', verifyDonation);
+router.post('/initializeDonation', initializeDonation);
+router.post('/donationWebhook', donationWebhook);
+router.get('/verifyDonation', verifyDonation);
 
 module.exports = router;

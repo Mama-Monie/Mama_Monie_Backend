@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { posApplication } = require('../controllers/POSInquiry');
 
-router.post('/apply', posApplication);
+router.post('/posApplication', posApplication);
 
 module.exports = router;

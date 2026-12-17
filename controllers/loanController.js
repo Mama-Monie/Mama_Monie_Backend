@@ -7,7 +7,7 @@ const LoanRepayment = require('../model/loanRepayment');
 
 exports.loanApplication = async (req, res) => {
     try {
-        const {fullName, email, businessName, businessType, businessStatus, borrowAmount, loanReason, bvn, nin, bankName, accountNumber, accountName, paymentDate, repaymentAgreement} = req.body
+        const {fullName, email, businessName, businessType, businessStatus, borrowAmount, loanReason, bvn, nin, bankName, bankCode, accountNumber, paymentDate, repaymentAgreement} = req.body
         const splittedName = fullName.trim().split(' ')
         if (splittedName.length < 2) {
             return res.status(400).json({
@@ -15,22 +15,29 @@ exports.loanApplication = async (req, res) => {
              });
          }
 
-        const data = {
-            fullName,
-            email,
-            businessName,
-            businessType,
-            businessStatus,
-            borrowAmount,
-            loanReason,
-            bvn,
-            nin,
-            bankName,
-            accountNumber,
-            accountName,
-            paymentDate,
-            repaymentAgreement
-        }
+        const response = await axios.get(
+              'https://korapay.com/merchant/api/v1/misc/banks?countryCode=NG',
+              {
+                headers: {
+                  Authorization: `Bearer ${process.env.KORA_SECRET}`,
+                },
+              }
+            );
+        const nameResponse = await axios.post(
+                'https://korapay.com/merchant/api/v1/misc/banks/resolve',
+                {
+                  bank: bankCode,
+                  account: accountNumber,
+                  currency: 'NGN'
+                },
+                {
+                  headers: {
+                    Authorization: `Bearer ${process.env.KORA_SECRET}`,
+                  },
+                }
+              );
+
+        const resolvedAccountName = nameResponse.data?.data?.name;
 
         const bvnData = {
             id: bvn,
@@ -70,7 +77,23 @@ exports.loanApplication = async (req, res) => {
           });
         }
         
-
+         const data = {
+            fullName,
+            email,
+            businessName,
+            businessType,
+            businessStatus,
+            borrowAmount,
+            loanReason,
+            bvn,
+            nin,
+            bankName: response.data?.data[0]?.bank,
+            bankCode: response.data?.data[0]?.code,
+            accountNumber,
+            accountName: resolvedAccountName,
+            paymentDate,
+            repaymentAgreement
+        }
         await Loans.create(data);
 
         const emailContent = {
@@ -157,7 +180,10 @@ exports.paymentWebhook = async (req, res) => {
         const { event, data } = req.body;
 
         const payment = await LoanRepayment.findOne({ reference: data.reference })
-        const loan = await Loan.findById(payment.loanId)
+        if (!payment) return res.status(404).json({ 
+            message: 'Payment not found' 
+        });
+        const loan = await Loans.findById(payment.loanId)
 
         if (event == 'charge.success' && payment.status !== 'completed') {
             payment.status = 'completed';

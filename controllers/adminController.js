@@ -53,10 +53,10 @@ exports.adminSignUp = async(req, res) => {
         res.status(200).json({
             message: `An Email has been sent to you, Please Check your Inbox`,
             data: {
-                firstName: newUser.firstName,
-                lastName: newUser.lastName,
-                email: newUser.email,
-                otp: newUser.otp
+                firstName: newAdmin.firstName,
+                lastName: newAdmin.lastName,
+                email: newAdmin.email,
+                otp: newAdmin.otp
             }
         })
     } catch (error) {
@@ -424,10 +424,12 @@ exports.disburseLoan = async (req, res) => {
           email: loan.email,
         },
       },
+      redirect_url: process.env.KORA_REDIRECT_URL,
+      notification_url : process.env.KORA_NOTIFICATION_URL
     };
 
     const response = await axios.post(
-      'https://korapay.com',
+      '/merchant/api/v1/transactions/disburse',
       payoutData,
       {
         headers: {
@@ -436,8 +438,8 @@ exports.disburseLoan = async (req, res) => {
       }
     );
 
-    loan.status = 'disbursed';
-    loan.disbursementReference = reference;
+    loan.status = 'pending';
+    loan.reference = reference;
     await loan.save();
 
     return res.status(200).json({
@@ -450,3 +452,50 @@ exports.disburseLoan = async (req, res) => {
     });
   }
 };
+
+
+exports.loanWebhook = async (req, res) => {
+    try {
+        const { event, data } = req.body;
+
+        const loan = await Loan.findOne({ reference: data.reference })
+        if (!donate) {
+                return res.status(404).json({
+                    message: 'Loan not found'
+                })
+            };
+
+        if (event == 'charge.success' && loan.status !== 'disbursed') {
+            loan.status = 'disbursed';
+
+            const emailContent = {
+                name: 'MamaMoni Admin',
+                email: process.env.ADMIN_EMAIL,
+                subject: `Your Loan has been approved and disbursed, ₦${loan.amount.toLocaleString('en-NG')} to ${loan.fullName}`,
+                htmlContent: sendLoanAdminEmail(loan),
+            };
+
+            await sendEmail(emailContent);
+
+            await loan.save();
+
+            return res.status(200).json({
+                message: 'Loan Disbursed successful'
+            })
+
+        }
+
+        if (event == 'charge.failed') {
+            loan.status = 'rejected'
+            await loan.save();
+            return res.status(200).json({
+                message: 'Loan disbursement failed'
+            })
+        }
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}

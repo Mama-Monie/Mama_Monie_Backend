@@ -1,8 +1,12 @@
 const router = require('express').Router();
-const {loanApplication,initializeRepayment,paymentWebhook} = require('../controllers/loanController');
+const { 
+  loanApplication, 
+  initializeRepayment, 
+  paymentWebhook 
+} = require('../controllers/loanController');
 
-router.post('/apply', loanApplication);
-router.post('/repay', initializeRepayment);
-router.post('/webhook', paymentWebhook);
+router.post('/loanApplication', loanApplication);
+router.post('/initializeRepayment', initializeRepayment);
+router.post('/paymentWebhook', paymentWebhook);
 
 module.exports = router;

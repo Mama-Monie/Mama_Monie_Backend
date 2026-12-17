@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { partnerApplication } = require('../controllers/partnerController');
 
-router.post('/apply', partnerApplication);
+router.post('/partnerApplication', partnerApplication);
 
 module.exports = router;
