@@ -44,6 +44,10 @@ const loanSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    bankCode : {
+        type: Number,
+        required: true
+    },
     accountNumber : {
         type: String,
         required: true
@@ -68,8 +72,12 @@ const loanSchema = new mongoose.Schema({
     status: { 
         type: String, 
         enum: ['pending', 'approved', 'disbursed', 'repaid', 'rejected'], 
-        default: 'pending' 
-    }
+        default: 'pending'
+    },
+    reference: {
+    type: String,
+    required: true,
+  },
 
 }, {
     timestamps: true
