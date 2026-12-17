@@ -24,6 +24,10 @@ const donateSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
+    reference: {
+    type: String,
+    required: true,
+  },
     status: {
     type: String,
     enum: ['pending', 'completed', 'failed'],

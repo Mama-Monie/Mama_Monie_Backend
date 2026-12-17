@@ -20,10 +20,6 @@ const volunteerSchema = new mongoose.Schema({
         enum: ['Vocational Skills', 'Financial Literacy', 'Digital Empowerment'],
         required: true
     },
-    businessLocation: {
-        type: String,
-        required: true
-    },
     phoneNumber : {
         type: String,
         required: true

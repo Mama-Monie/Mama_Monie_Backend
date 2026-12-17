@@ -9,7 +9,7 @@ const sendEmail = async (content) => {
     try {
         const response = await client.transactionalEmails.sendTransacEmail({
             sender: {
-                name: 'AbahPay',
+                name: 'Mama Monie Foundation',
                 email: process.env.BREVO_EMAIL
             },
             to: [{
