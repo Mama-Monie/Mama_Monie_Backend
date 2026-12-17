@@ -1,12 +1,12 @@
 const Partner = require('../model/partner');
-const { sendCourseAdminEmail } = require('../utils/emailTemplate');
+const { sendPartnerAdminEmail } = require('../utils/emailTemplate');
 const sendEmail = require('../utils/sendEmail');
 
 exports.partnerApplication = async (req, res) => {
     try {
-        const {companyName, email, phoneNumber, contactEmail, partnerType, partnershipProposal} = req.body
+        const {companyName, email, phoneNumber, contactEmail, partnerType, partnershipProposal, confirmIformation} = req.body
         const data = {
-            companyName, 
+            companyName,
             email,
             phoneNumber, 
             contactEmail, 
@@ -21,7 +21,7 @@ exports.partnerApplication = async (req, res) => {
             name: 'MamaMoni Admin',
             email: process.env.ADMIN_EMAIL,
             subject: `New Partner Application`,
-            htmlContent: sendCourseAdminEmail(data)
+            htmlContent: sendPartnerAdminEmail(data)
         };
         await sendEmail(emailContent);
 
