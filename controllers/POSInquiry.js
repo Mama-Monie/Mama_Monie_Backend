@@ -1,6 +1,6 @@
 const posInquiry = require('../model/POSInquiry');
 const { sendPosAdminEmail} = require('../utils/emailTemplate');
-const sendEmail = require('../utils/sendEmail');
+const sendEmail = require('../utils/emails.js');
 
 exports.posApplication = async (req, res) => {
     try {

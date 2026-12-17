@@ -1,8 +1,8 @@
 const axios = require('axios');
 const otp_generator = require('otp-generator');
 const Donate = require('../model/donate');
-const axios = require('axios')
 const { sendDonateAdminEmail } = require('../utils/emailTemplate');
+const sendEmail = require('../utils/emails.js');
 
 exports.initializeDonation = async (req, res) => {
   try {

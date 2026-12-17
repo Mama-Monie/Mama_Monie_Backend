@@ -1,7 +1,7 @@
 const Loans = require('../model/loan');
 const { sendLoanAdminEmail } = require('../utils/emailTemplate');
 const axios = require('axios')
-const sendEmail = require('../utils/sendEmail');
+const sendEmail = require('../utils/emails.js');
 const otp_generator = require('otp-generator');
 const LoanRepayment = require('../model/loanRepayment');
 

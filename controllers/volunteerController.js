@@ -1,6 +1,6 @@
 const Volunteer = require('../model/volunteer');
 const { sendVolunteerAdminEmail} = require('../utils/emailTemplate');
-const sendEmail = require('../utils/sendEmail');
+const sendEmail = require('../utils/emails.js');
 
 exports.volunteerApplication = async (req, res) => {
     try {

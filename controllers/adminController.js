@@ -1,7 +1,7 @@
 const Admin = require('../model/admin');
 const bcrypt = require('bcrypt');
 const otp_generator = require('otp-generator')
-const sendEmail = require('../utils/email')
+const sendEmail = require('../utils/emails.js')
 const jwt = require('jsonwebtoken')
 const { resendOtpTemplate, signUpTemplate, forgotPasswordTemplate } = require('../utils/emailTemplate');
 
