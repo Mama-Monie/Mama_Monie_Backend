@@ -3,6 +3,7 @@ const otp_generator = require('otp-generator');
 const Donate = require('../model/donate');
 const sendEmail = require('../utils/emails');
 const { sendDonateAdminEmail } = require('../utils/emailTemplate');
+const sendEmail = require('../utils/emails.js');
 
 exports.initializeDonation = async (req, res) => {
   try {
