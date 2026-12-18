@@ -1,117 +1,120 @@
 const Loans = require('../model/loan');
 const { sendLoanAdminEmail } = require('../utils/emailTemplate');
 const axios = require('axios')
-const sendEmail = require('../utils/emails.js');
+const sendEmail = require('../utils/emails');
 const otp_generator = require('otp-generator');
 const LoanRepayment = require('../model/loanRepayment');
 
 exports.loanApplication = async (req, res) => {
-    try {
-        const {fullName, email, businessName, businessType, businessStatus, borrowAmount, loanReason, bvn, nin, bankName, bankCode, accountNumber, paymentDate, repaymentAgreement} = req.body
-        const splittedName = fullName.trim().split(' ')
-        if (splittedName.length < 2) {
-            return res.status(400).json({
-            message: 'Please enter both your first and last name',
-             });
-         }
+  try {
+    const {
+      fullName, email, businessName, businessType, businessStatus,
+      borrowAmount, loanReason, bvn, nin, bankName, bankCode,
+      accountNumber, paymentDate, repaymentAgreement, verification_consent
+    } = req.body;
 
-        const response = await axios.get(
-              'https://korapay.com/merchant/api/v1/misc/banks?countryCode=NG',
-              {
-                headers: {
-                  Authorization: `Bearer ${process.env.KORA_SECRET}`,
-                },
-              }
-            );
-        const nameResponse = await axios.post(
-                'https://korapay.com/merchant/api/v1/misc/banks/resolve',
-                {
-                  bank: bankCode,
-                  account: accountNumber,
-                  currency: 'NGN'
-                },
-                {
-                  headers: {
-                    Authorization: `Bearer ${process.env.KORA_SECRET}`,
-                  },
-                }
-              );
-
-        const resolvedAccountName = nameResponse.data?.data?.name;
-
-        const bvnData = {
-            id: bvn,
-            verification_consent: true,
-            validation: {
-                first_name: splittedName[0],
-                last_name: splittedName[1]
-            }
-        }
-
-        const bvnResponse =  await axios.post(
-            'https://api.korapay.com/merchant/api/v1/identities/ng/bvn', bvnData, {
-                headers: {
-                    Authorization: `Bearer ${process.env.KORA_SECRET}`,
-                },
-            }
-        )
-        console.log(bvnResponse.data?.data);
-
-        if (!bvnResponse.data?.status) {
-          return res.status(400).json({
-            message: 'BVN verification failed',
-          });
-        }
-
-        const { first_name, last_name } = bvnResponse.data?.data?.validation;
-
-        if (!first_name?.match || !last_name?.match) {
-          return res.status(400).json({
-            message: 'Name Does Not Match',
-          });
-        }
-
-        if (bvnResponse.data?.data?.nin && bvnResponse.data?.data?.nin !== nin) {
-          return res.status(400).json({
-            message: 'NIN Does Not Match',
-          });
-        }
-        
-         const data = {
-            fullName,
-            email,
-            businessName,
-            businessType,
-            businessStatus,
-            borrowAmount,
-            loanReason,
-            bvn,
-            nin,
-            bankName: response.data?.data[0]?.bank,
-            bankCode: response.data?.data[0]?.code,
-            accountNumber,
-            accountName: resolvedAccountName,
-            paymentDate,
-            repaymentAgreement
-        }
-        await Loans.create(data);
-
-        const emailContent = {
-            name: 'MamaMoni Admin',
-            email: process.env.ADMIN_EMAIL,
-            subject: `New Loan Application`,
-            htmlContent: sendLoanAdminEmail(data)
-        };
-        await sendEmail(emailContent);
-
-        res.status(201).json({
-            message: 'Loan Application Submitted Successfully'
-        })
-    } catch (error) {
-        res.status(500).json({
-            error: error.message
-        })
+    const splittedName = fullName.trim().split(' ');
+    if (splittedName.length < 2) {
+      return res.status(400).json({
+        message: 'Please enter both your first and last name',
+      });
     }
+
+    const koraConfig = {
+      headers: { Authorization: `Bearer ${process.env.KORA_SECRET}` },
+      timeout: 40000
+    };
+
+  
+    const nameResponse = await axios.post(
+      'https://api.korapay.com/merchant/api/v1/misc/banks/resolve',
+      {
+        bank: bankCode,
+        account: accountNumber,
+        currency: 'NGN',
+      },
+      koraConfig
+    );
+
+    const resolvedAccountName = nameResponse.data?.data?.account_name || nameResponse.data?.data?.name;
+
+    const skipBvn = process.env.SKIP_BVN_VERIFICATION === 'true';
+    if (!skipBvn) {
+      const bvnData = {
+        id: bvn,
+        verification_consent: true,
+        validation: {
+          first_name: splittedName[0],
+          last_name: splittedName[1],
+        },
+      };
+
+      const bvnResponse = await axios.post(
+        'https://api.korapay.com/merchant/api/v1/identities/ng/bvn',
+        bvnData,
+        koraConfig
+      );
+
+    if (!bvnResponse.data?.status) {
+      return res.status(400).json({ message: 'BVN verification failed' });
+    }
+
+    const { first_name, last_name } = bvnResponse.data?.data?.validation;
+
+    if (!first_name?.match || !last_name?.match) {
+      return res.status(400).json({ message: 'Name Does Not Match' });
+    }
+
+    if (bvnResponse.data?.data?.nin && bvnResponse.data?.data?.nin !== nin) {
+      return res.status(400).json({ message: 'NIN Does Not Match' });
+    }
+    }
+
+    const ref = otp_generator.generate(8, {
+      specialChars: false,
+      upperCaseAlphabets: false,
+    });
+    const reference = `Mama-Monie-LOAN-${ref}`;
+    const data = {
+      fullName,
+      email,
+      businessName,
+      businessType,
+      businessStatus,
+      borrowAmount,
+      loanReason,
+      bvn,
+      nin,
+      bankName,
+      bankCode,
+      accountNumber,
+      accountName: resolvedAccountName,
+      paymentDate,
+      repaymentAgreement,
+      verification_consent,
+      reference
+    };
+
+    await Loans.create(data);
+
+    const emailContent = {
+      name: 'MamaMoni Admin',
+      email: process.env.ADMIN_EMAIL,
+      subject: 'New Loan Application',
+      htmlContent: sendLoanAdminEmail(data),
+    };
+    await sendEmail(emailContent);
+
+    return res.status(201).json({
+      message: 'Loan Application Submitted Successfully',
+    });
+  } catch(error) {
+  console.error('Failed URL:', error.config?.url);
+  console.error('Loan Application Error:', error.response?.data || error.message);
+  return res.status(500).json({
+    error: error.response?.data?.message || error.message,
+  });
+};
 }
 
 exports.initializeRepayment = async (req, res) => {

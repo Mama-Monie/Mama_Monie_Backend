@@ -1,9 +1,16 @@
 const Admin = require('../model/admin');
 const bcrypt = require('bcrypt');
 const otp_generator = require('otp-generator')
-const sendEmail = require('../utils/emails.js')
+const sendEmail = require('../utils/emails')
 const jwt = require('jsonwebtoken')
 const { resendOtpTemplate, signUpTemplate, forgotPasswordTemplate } = require('../utils/emailTemplate');
+const Loan = require('../model/loan');
+const posInquiry = require('../model/POSInquiry');
+const Partner = require('../model/partner');
+const Volunteer = require('../model/volunteer');
+const Donate = require('../model/donate');
+const Course = require('../model/course');
+
 
 exports.adminSignUp = async(req, res) => {
     try {
@@ -499,3 +506,94 @@ exports.loanWebhook = async (req, res) => {
         })
     }
 }
+
+
+exports.getAllLoans = async (req, res) => {
+    try {
+        const loans = await Loan.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All loans retrieved successfully',
+            count: loans.length,
+            data: loans
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+exports.getAllPosInquiries = async (req, res) => {
+    try {
+        const posApplications = await posInquiry.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All POS applications retrieved successfully',
+            count: posApplications.length,
+            data: posApplications
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+exports.getAllPartners = async (req, res) => {
+    try {
+        const partners = await Partner.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All partner applications retrieved successfully',
+            count: partners.length,
+            data: partners
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+exports.getAllVolunteers = async (req, res) => {
+    try {
+        const volunteers = await Volunteer.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All volunteer applications retrieved successfully',
+            count: volunteers.length,
+            data: volunteers
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+exports.getAllDonations = async (req, res) => {
+    try {
+        const donations = await Donate.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All donations retrieved successfully',
+            count: donations.length,
+            data: donations
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+exports.getAllCourses = async (req, res) => {
+    try {
+        const courses = await Course.find().sort({ createdAt: -1 });
+        return res.status(200).json({
+            message: 'All course applications retrieved successfully',
+            count: courses.length,
+            data: courses
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};

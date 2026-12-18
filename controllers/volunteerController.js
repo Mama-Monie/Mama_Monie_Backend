@@ -1,6 +1,6 @@
 const Volunteer = require('../model/volunteer');
 const { sendVolunteerAdminEmail} = require('../utils/emailTemplate');
-const sendEmail = require('../utils/emails.js');
+const sendEmail = require('../utils/emails');
 
 exports.volunteerApplication = async (req, res) => {
     try {
@@ -27,7 +27,7 @@ exports.volunteerApplication = async (req, res) => {
         await sendEmail(emailContent);
 
         res.status(201).json({
-            message: 'POS Application Submitted Successfully'
+            message: 'Volunteer Application Submitted Successfully'
         })
     } catch (error) {
         res.status(500).json({
